@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHADOWFILE — Crime Investigation System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<div class="page active" id="page-login">
+  <div class="login-grid-bg"></div>
+  <div class="login-glow-l"></div>
+  <div class="login-glow-r"></div>
+  <div class="login-container">
+
+    <div class="login-left">
+      <div class="login-logo-wrap">
+        <div class="login-logo">SHADOW<span>FILE</span></div>
+        <div class="login-tagline">// CRIME INVESTIGATION SYSTEM v2.0 //</div>
+        <div class="login-badges">
+          <div class="lbadge active">SECURE CHANNEL</div>
+          <div class="lbadge active">AES-256 ENC</div>
+          <div class="lbadge">CLASSIFIED</div>
+          <div class="lbadge">RESTRICTED</div>
+        </div>
+      </div>
+
+      <div class="login-agents">
+        <div class="la-title">SELECT YOUR AGENT PROFILE</div>
+        <div class="agent-cards">
+          <div class="agent-card siya-c" data-name="SIYA" data-pass="siya123" onclick="selectAgent(this)">
+            <div class="agent-dot" style="background:var(--siya);box-shadow:0 0 8px var(--siya);animation:blink 2s infinite;"></div>
+            <div class="agent-info">
+              <h4 class="siya-c">SIYA</h4>
+              <p>LEAD INVESTIGATOR · UNIT 01</p>
+            </div>
+            <div class="agent-badge siya-c">ACTIVE</div>
+          </div>
+          <div class="agent-card pranjal-c" data-name="PRANJAL" data-pass="pranjal123" onclick="selectAgent(this)">
+            <div class="agent-dot" style="background:var(--pranjal);box-shadow:0 0 8px var(--pranjal);animation:blink 2.4s infinite;"></div>
+            <div class="agent-info">
+              <h4 class="pranjal-c">PRANJAL</h4>
+              <p>CYBER ANALYST · UNIT 02</p>
+            </div>
+            <div class="agent-badge pranjal-c">ACTIVE</div>
+          </div>
+          <div class="agent-card anshika-c" data-name="ANSHIKA" data-pass="anshika123" onclick="selectAgent(this)">
+            <div class="agent-dot" style="background:var(--anshika);box-shadow:0 0 8px var(--anshika);animation:blink 1.8s infinite;"></div>
+            <div class="agent-info">
+              <h4 class="anshika-c">ANSHIKA</h4>
+              <p>FORENSIC SPECIALIST · UNIT 03</p>
+            </div>
+            <div class="agent-badge anshika-c">ACTIVE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="lr-title">AUTHENTICATE</div>
+      <div class="lr-sub">ENTER CREDENTIALS TO ACCESS SYSTEM</div>
+
+      <div class="field-group">
+        <label>AGENT ID</label>
+        <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label>ACCESS CODE</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+
+      <div class="selected-agent-hint" id="agentHint">← SELECT AN AGENT OR TYPE MANUALLY</div>
+
+      <button id="loginBtn" onclick="doLogin()">⟶ AUTHENTICATE</button>
+      <div id="loginErr"></div>
+      <div class="warn">⚠ RESTRICTED ACCESS — AUTHORIZED PERSONNEL ONLY</div>
+      <div class="warn" style="margin-top:6px;">DEFAULT PASSWORDS: siya123 / pranjal123 / anshika123</div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="app-page" id="page-dash">
+  <header>
+    <div class="h-brand">SHADOW<span>FILE</span><em>v2.0</em></div>
+    <nav class="h-nav">
+      <button class="nav-btn active" onclick="goTo('dash')">DASHBOARD</button>
+      <button class="nav-btn" onclick="goTo('cases')">CASE FILES <span class="nb-count" id="nb-count">0</span></button>
+      <button class="nav-btn" onclick="goTo('team')">TEAM</button>
+    </nav>
+    <div class="h-right">
+      <div id="h-clock">--:--:--</div>
+      <div class="h-agent">
+        <div class="h-agent-dot" id="h-dot" style="background:var(--green);box-shadow:0 0 8px var(--green);"></div>
+        <span id="h-agent-name">AGENT: —</span>
+      </div>
+      <button class="h-btn" onclick="exportData()">EXPORT</button>
+      <button class="h-btn" style="border-color:var(--red-dim);color:var(--red);" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </header>
+  <div class="ticker-bar">
+    <div class="ticker-lbl">ALERT</div>
+    <div class="ticker-inner" id="ticker-txt">SHADOWFILE ACTIVE</div>
+  </div>
+
+  <div class="stats-row" id="stats-row"></div>
+
+  <div class="dash-body">
+    <div class="dash-grid">
+    
+      <div class="panel">
+        <div class="panel-hd">
+          <h3>RECENT CASE FILES</h3>
+          <button class="h-btn" style="font-size:9px;" onclick="goTo('cases')">VIEW ALL →</button>
+        </div>
+        <div id="recent-cases-table">
+          <div class="ct-row hd">
+            <span>CASE ID</span><span>TITLE</span><span>SUSPECT</span><span>PRIORITY</span><span>STATUS</span>
+          </div>
+          <div id="recent-rows"></div>
+        </div>
+      </div>
+      
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="panel">
+          <div class="panel-hd"><h3>AGENT STATUS</h3></div>
+          <div class="agent-status-list" id="agent-status-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-hd"><h3>ACTIVITY FEED</h3></div>
+          <div class="activity-list" id="activity-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="app-page" id="page-cases">
+  <header>
+    <div class="h-brand">SHADOW<span>FILE</span><em>v2.0</em></div>
+    <nav class="h-nav">
+      <button class="nav-btn" onclick="goTo('dash')">DASHBOARD</button>
+      <button class="nav-btn active" onclick="goTo('cases')">CASE FILES <span class="nb-count" id="nb-count2">0</span></button>
+      <button class="nav-btn" onclick="goTo('team')">TEAM</button>
+    </nav>
+    <div class="h-right">
+      <div id="h-clock2">--:--:--</div>
+      <div class="h-agent">
+        <div class="h-agent-dot" id="h-dot2" style="background:var(--green);box-shadow:0 0 8px var(--green);"></div>
+        <span id="h-agent-name2">AGENT: —</span>
+      </div>
+      <button class="h-btn" onclick="exportData()">EXPORT</button>
+      <button class="h-btn" style="border-color:var(--red-dim);color:var(--red);" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </header>
+  <div class="ticker-bar">
+    <div class="ticker-lbl">ALERT</div>
+    <div class="ticker-inner" id="ticker-txt2">SHADOWFILE ACTIVE</div>
+  </div>
+
+  <div class="cases-layout">
+    <aside class="sidebar">
+      <div class="s-section">
+        <div class="s-title">NEW CASE FILE</div>
+        <label class="sl">CASE TITLE</label>
+        <input class="si" type="text" id="f-title" placeholder="e.g. Bank Robbery — Sector 7">
+        <label class="sl">PRIMARY SUSPECT</label>
+        <input class="si" type="text" id="f-suspect" placeholder="Full name or alias">
+        <label class="sl">EVIDENCE</label>
+        <input class="si" type="text" id="f-evidence" placeholder="Describe key evidence">
+        <label class="sl">LOCATION</label>
+        <input class="si" type="text" id="f-location" placeholder="Crime scene location">
+        <label class="sl">PRIORITY LEVEL</label>
+        <div class="pri-row">
+          <button class="pr-btn pl a" data-p="Low" onclick="setPri(this)">LOW</button>
+          <button class="pr-btn pm" data-p="Medium" onclick="setPri(this)">MED</button>
+          <button class="pr-btn ph" data-p="High" onclick="setPri(this)">HIGH</button>
+        </div>
+        <label class="sl">CASE STATUS</label>
+        <select class="si si-sm" id="f-status"><option>Open</option><option>Solved</option></select>
+        <label class="sl" style="margin-top:4px;">ASSIGNED TO</label>
+        <select class="si si-sm" id="f-agent">
+          <option>SIYA</option><option>PRANJAL</option><option>ANSHIKA</option>
+        </select>
+        <label class="sl" style="margin-top:4px;">EVIDENCE PHOTO</label>
+        <div class="photo-zone" onclick="document.getElementById('f-photo').click()">
+          📎 ATTACH PHOTO
+          <div id="f-filename" style="margin-top:4px;font-size:8px;color:var(--dim);"></div>
+          <input type="file" id="f-photo" accept="image/*" onchange="document.getElementById('f-filename').textContent=this.files[0]?.name||''">
+        </div>
+        <button id="addBtn" onclick="addCase()">+ OPEN CASE FILE</button>
+      </div>
+
+      <div class="ai-section">
+        <div class="ai-s-title">⚡ AI CASE ANALYSIS</div>
+        <label class="sl">SELECT CASE</label>
+        <select id="aiSel"><option value="">-- Select a case --</option></select>
+        <button id="aiRunBtn" onclick="runAI()">ANALYZE WITH AI</button>
+        <div id="aiOut"></div>
+      </div>
+    </aside>
+
+    <main class="cases-main">
+      <div class="toolbar">
+        <div class="tb-search">
+          <span>⌕</span>
+          <input type="text" id="searchInput" placeholder="Search cases..." oninput="renderCases()">
+        </div>
+        <button class="f-btn a" id="fb-all" onclick="setFilter('All')">ALL</button>
+        <button class="f-btn" id="fb-open" onclick="setFilter('Open')">OPEN</button>
+        <button class="f-btn" id="fb-solved" onclick="setFilter('Solved')">SOLVED</button>
+        <button class="f-btn" id="fb-high" onclick="setFilter('High')">🔴 HIGH</button>
+        <select id="sortSel" onchange="renderCases()">
+          <option value="new">NEWEST</option>
+          <option value="old">OLDEST</option>
+          <option value="alpha">A–Z</option>
+        </select>
+        <div class="vt">
+          <button class="vt-b a" id="vt-grid" onclick="setView('grid')" title="Grid">⊞</button>
+          <button class="vt-b" id="vt-list" onclick="setView('list')" title="List">☰</button>
+        </div>
+      </div>
+      <div id="caseGrid"></div>
+    </main>
+  </div>
+</div>
+
+
+<div class="app-page" id="page-team">
+  <header>
+    <div class="h-brand">SHADOW<span>FILE</span><em>v2.0</em></div>
+    <nav class="h-nav">
+      <button class="nav-btn" onclick="goTo('dash')">DASHBOARD</button>
+      <button class="nav-btn" onclick="goTo('cases')">CASE FILES <span class="nb-count" id="nb-count3">0</span></button>
+      <button class="nav-btn active" onclick="goTo('team')">TEAM</button>
+    </nav>
+    <div class="h-right">
+      <div id="h-clock3">--:--:--</div>
+      <div class="h-agent">
+        <div class="h-agent-dot" id="h-dot3" style="background:var(--green);box-shadow:0 0 8px var(--green);"></div>
+        <span id="h-agent-name3">AGENT: —</span>
+      </div>
+      <button class="h-btn" style="border-color:var(--red-dim);color:var(--red);" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </header>
+  <div class="ticker-bar">
+    <div class="ticker-lbl">ALERT</div>
+    <div class="ticker-inner" id="ticker-txt3">SHADOWFILE ACTIVE</div>
+  </div>
+
+  <div class="team-body">
+    <div class="team-header">
+      <h2>SHADOW<span>FILE</span> UNIT</h2>
+      <p>// CLASSIFIED INVESTIGATION TEAM — AUTHORIZED PERSONNEL ONLY //</p>
+    </div>
+
+    <div class="team-grid" id="team-grid"></div>
+
+    <div class="mission-section">
+      <div class="panel-hd" style="margin-bottom:14px;border-bottom:none;padding:0;"><h3>UNIT MISSION</h3></div>
+      <div class="mission-grid">
+        <div class="mission-card">
+          <span class="mc-num">01</span>
+          <h4>INVESTIGATE</h4>
+          <p>Systematically gather evidence, track suspects, and document all case developments with precision.</p>
+        </div>
+        <div class="mission-card">
+          <span class="mc-num">02</span>
+          <h4>ANALYZE</h4>
+          <p>Use AI-powered tools and forensic techniques to uncover hidden patterns and connections in cases.</p>
+        </div>
+        <div class="mission-card">
+          <span class="mc-num">03</span>
+          <h4>RESOLVE</h4>
+          <p>Close cases with evidence-backed conclusions, ensuring justice through thorough investigation.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="max-width:900px;margin:0 auto;text-align:center;padding:20px 0 40px;">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:4px;color:var(--dim);margin-bottom:8px;">BUILT BY</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:8px;color:white;">
+        <span style="color:var(--siya);">SIYA</span>
+        <span style="color:var(--dim);font-size:20px;margin:0 12px;">×</span>
+        <span style="color:var(--pranjal);">PRANJAL</span>
+        <span style="color:var(--dim);font-size:20px;margin:0 12px;">×</span>
+        <span style="color:var(--anshika);">ANSHIKA</span>
+      </div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--dim);margin-top:8px;">// SHADOWFILE CRIME INVESTIGATION SYSTEM v2.0 //</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="edit-modal" onclick="if(event.target===this)closeEdit()">
+  <div class="modal-box">
+    <h3>EDIT CASE FILE</h3>
+    <label class="sl">CASE TITLE</label><input class="si" type="text" id="e-title">
+    <label class="sl">SUSPECT</label><input class="si" type="text" id="e-suspect">
+    <label class="sl">EVIDENCE</label><input class="si" type="text" id="e-evidence">
+    <label class="sl">LOCATION</label><input class="si" type="text" id="e-location">
+    <label class="sl">PRIORITY</label>
+    <select class="si si-sm" id="e-priority"><option>Low</option><option>Medium</option><option>High</option></select>
+    <label class="sl">ASSIGNED TO</label>
+    <select class="si si-sm" id="e-agent"><option>SIYA</option><option>PRANJAL</option><option>ANSHIKA</option></select>
+    <label class="sl">STATUS</label>
+    <select class="si si-sm" id="e-status"><option>Open</option><option>Solved</option></select>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closeEdit()">CANCEL</button>
+      <button class="m-save" onclick="saveEdit()">SAVE CHANGES</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="note-overlay" id="note-modal" onclick="if(event.target===this)closeNote()">
+  <div class="note-box">
+    <h3>CASE NOTES</h3>
+    <div class="note-list" id="note-list"></div>
+    <textarea class="si" id="note-input" placeholder="Add investigator note..." style="margin-bottom:8px;min-height:70px;font-family:'Share Tech Mono',monospace;font-size:11px;"></textarea>
+    <div class="note-btns">
+      <button class="n-close" onclick="closeNote()">CLOSE</button>
+      <button class="n-add" onclick="addNote()">+ ADD NOTE</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
